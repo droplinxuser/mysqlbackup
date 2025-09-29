@@ -11,6 +11,7 @@ force
 opt
 routines
 triggers
+default-character-set=utf8mb4
 max_allowed_packet=1GB
 single_transaction
 skip_lock_tables
