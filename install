@@ -25,8 +25,5 @@ chmod 600 "$BACKUP_DIR"
 
 # Inform the user about important manual steps
 echo "mysqlbkup is installed"
-echo "Make sure to edit /etc/mysqlbkup.cnf and /etc/mysqlbkup.config for your needs"
-
-echo "Lastly, configure a crontab to execute the backup script periodically"
-echo "For example, to schedule the script to run once daily"
-echo "1 2 * * * /usr/local/bin/mysqlbkup.sh 1>> /var/log/mysqlbkup.log 2>>/var/log/mysqlbkup-err.log"
+echo "Setup cron to run once a day"
+echo "3 3 * * * /usr/local/bin/mysqlbkup.sh 1>> /var/www/mysql_database/mysqlbkup.log 2>> /var/www/mysql_database/mysqlbkup-err.log"
