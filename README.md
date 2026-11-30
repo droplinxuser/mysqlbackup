@@ -27,7 +27,7 @@ These are configured in /etc/mysqlbkup.config
 
 `$BACKUP_DIR`  - The directory where backups are written
 
-`$MAX_BACKUPS` - Number of backups per database (default 3)
+`$MAX_BACKUPS` - Number of backups per database (the sample sets 7: a week of nightly dumps)
 
 **Compression Settings**
 
@@ -63,6 +63,35 @@ will be at most `$MAX_BACKUPS` backup files for each database.
 
     /var/db-backups/my_db/
     2013-02-10-my_db.sql.gz  2013-02-11-my_db.sql.gz  2013-02-12-my_db.sql.gz
+
+Failed dumps
+------------
+Each dump is first written to a hidden `.<name>.part` file next to the others.
+It becomes a real backup only after these checks pass:
+
+* the compressor exited 0;
+* the whole file decompresses;
+* it ends with mysqldump's `-- Dump completed` line.
+
+Then the file is renamed to its final name, and only then are backups beyond
+`$MAX_BACKUPS` removed.  If a check fails, the partial file is deleted, the
+existing backups are kept, an `ERROR:` line goes to *STDERR* (the error log in
+the cron line above) and the script exits 1.
+
+With the `force` option in the `[mysqldump]` block, mysqldump carries on past
+an error (for example one unreadable table), finishes the dump and exits
+non-zero.  Such a dump is kept, because it is complete apart from what
+mysqldump reported, but the run is still flagged with an `ERROR:` line and
+exit status 1.
+
+If the disk cannot hold one more dump the size of the newest one (plus 10%),
+the oldest backups are removed first, one at a time, but the newest backup is
+always kept.
+
+Exit status: 0 = every database backed up cleanly, 1 = at least one problem
+(see the error log), 10 = the database list could not be read (nothing was
+done), 1-9 = configuration errors.  Set `MYSQLBKUP_CONFIG` to use another
+configuration file than `/etc/mysqlbkup.config` (handy for testing).
 
 Retrieving a backup
 -------------------

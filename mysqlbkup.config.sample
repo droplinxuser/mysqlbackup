@@ -7,7 +7,7 @@ DEFAULTS_FILE=/etc/mysqlbkup.cnf
 
 BACKUP_DIR=/var/www/mysql_database
 
-MAX_BACKUPS=5
+MAX_BACKUPS=7
 
 DATE_FORMAT=
 

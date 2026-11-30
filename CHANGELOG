@@ -1,3 +1,18 @@
+Version 1.3
+-----------
+* A failed dump no longer replaces good backups: each dump is written to a
+  hidden .part file and kept only if the compressor succeeded, the file
+  decompresses in full and it ends with "-- Dump completed" (pipefail +
+  PIPESTATUS checks); otherwise it is deleted and an ERROR line is logged
+* Old backups are pruned only after a new backup has been verified (they used
+  to be deleted before the dump ran); the newest backup is never pruned to
+  make room
+* Exit status is non-zero when any database failed, or 10 when the database
+  list cannot be read
+* MYSQLBKUP_CONFIG selects another configuration file
+* The sample configuration keeps 7 backups per database (was 5): a week of
+  nightly dumps
+
 Version 1.2
 -----------
 * Fix check for $HOST per @ryanyakich
